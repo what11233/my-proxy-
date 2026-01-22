@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Ultimate Unblocker</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #222;
+            color: #eee;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+            padding: 20px;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+        .container {
+            background-color: #333;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            max-width: 700px;
+            width: 90%;
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #00ff00;
+            margin-bottom: 20px;
+            font-size: 2.5em;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.7);
+        }
+        p {
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        .input-group {
+            margin-bottom: 25px;
+        }
+        label {
+            display: block;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+        input[type="text"] {
+            width: calc(100% - 20px);
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 5px;
+            background-color: #444;
+            color: #eee;
+            font-size: 1em;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+        input[type="text"]:focus {
+            border-color: #00ff00;
+            box-shadow: 0 0 8px rgba(0, 255, 0, 0.5);
+            outline: none;
+        }
+        button {
+            background-color: #00ff00;
+            color: #222;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 5px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            margin-top: 10px;
+        }
+        button:hover {
+            background-color: #00cc00;
+            transform: translateY(-2px);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .disclaimer {
+            margin-top: 40px;
+            font-size: 0.85em;
+            color: #aaa;
+            text-align: left;
+            line-height: 1.5;
+        }
+        .iframe-container {
+            background-color: #333;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+            display: none;
+            margin-top: 20px;
+            box-sizing: border-box;
+        }
+        .iframe-container h2 {
+            color: #00ff00;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+            word-wrap: break-word;
+        }
+        .iframe-title-host {
+            color: #00cc00;
+            font-weight: bold;
+        }
+        iframe {
+            width: 100%;
+            height: 65vh;
+            border: none;
+            border-radius: 5px;
+            background-color: #222;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.7);
+        }
+        .loading-message {
+            color: #ff9800;
+            font-size: 1.1em;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: rgba(255, 152, 0, 0.1);
+            border-radius: 5px;
+        }
+        .error-message {
+            color: #f44336;
+            font-size: 1.1em;
+            margin-top: 15px;
+            padding: 10px;
+            background-color: rgba(244, 67, 54, 0.1);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>The Ultimate Unblocker</h1>
+        <p>Enter the URL you wish to access and bypass restrictions.</p>
+        <div class="input-group">
+            <label for="urlInput">Website URL:</label>
+            <input type="text" id="urlInput" placeholder="e.g., https://www.example.com">
+        </div>
+        <button id="unblockButton">Unblock Website</button>
+        <div class="disclaimer">
+            <p><strong>Disclaimer:</strong> This tool is for educational purposes only. Please use responsibly and ethically. We are not responsible for any misuse or consequences arising from the use of this service. Accessing certain websites might violate terms of service or local laws.</p>
+        </div>
+    </div>
+    <div class="iframe-container" id="iframeContainer">
+        <h2 id="iframeTitle">Accessing <span id="currentUrlDisplay" class="iframe-title-host"></span></h2>
+        <div id="loadingIndicator" class="loading-message">Loading... Please wait.</div>
+        <iframe id="unblockedFrame" src="about:blank" title="Unblocked Website Content"></iframe>
+    </div>
+    <script>
+        const urlInput = document.getElementById('urlInput');
+        const unblockButton = document.getElementById('unblockButton');
+        const iframeContainer = document.getElementById('iframeContainer');
+        const iframeTitle = document.getElementById('iframeTitle');
+        const currentUrlDisplay = document.getElementById('currentUrlDisplay');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const unblockedFrame = document.getElementById('unblockedFrame');
+
+        unblockButton.addEventListener('click', function() {
+            const url = urlInput.value.trim();
+            if (!url) {
+                alert("Please enter a URL.");
+                return;
+            }
+            let absoluteUrl = url;
+            try {
+                if (!url.startsWith('http://') && !url.startsWith('https://')) {
+                    absoluteUrl = 'https://' + url;
+                    urlInput.value = absoluteUrl;
+                }
+                const urlObject = new URL(absoluteUrl);
+                currentUrlDisplay.textContent = urlObject.hostname;
+                iframeTitle.style.display = 'block';
+            } catch (e) {
+                console.error("Invalid URL format:", e);
+                showError("Invalid URL format. Please enter a valid web address.");
+                return;
+            }
+            const proxyUrl = `/proxy?url=${encodeURIComponent(absoluteUrl)}`;
+            unblockedFrame.src = proxyUrl;
+            iframeContainer.style.display = 'block';
+            showLoading();
+        });
+
+        function showLoading() {
+            loadingIndicator.className = 'loading-message';
+            loadingIndicator.textContent = 'Loading... Please wait.';
+            loadingIndicator.style.display = 'block';
+        }
+
+        function showError(message) {
+            loadingIndicator.className = 'error-message';
+            loadingIndicator.textContent = message;
+            loadingIndicator.style.display = 'block';
+        }
+
+        unblockedFrame.onload = function() {
+            loadingIndicator.style.display = 'none';
+            iframeTitle.style.display = 'block';
+        };
+
+        unblockedFrame.onerror = function() {
+            console.error("Iframe content failed to load.");
+            showError(`Error loading content for ${currentUrlDisplay.textContent}. The page might be inaccessible or blocked.`);
+            iframeTitle.style.display = 'block';
+        };
+
+        window.addEventListener('beforeunload', function() {
+            unblockedFrame.src = 'about:blank';
+            iframeContainer.style.display = 'none';
+        });
+    </script>
+</body>
+</html>
